@@ -2,16 +2,16 @@ import { ChainingHashTable, AoSHashTable, SoAHashTable } from "./hash-table";
 
 function runBenchmarks() {
   console.log("\n--- Performance Benchmark: HashTable ---\n");
-  
+
   const size = 12582912;
 
   console.log(`\n[ Data Size: ${size.toLocaleString()} ]`);
-  
+
   const hitKeys: string[] = [];
   const missKeys: string[] = [];
-  
+
   for (let i = 0; i < size; i++) {
-    const index = Math.floor(Math.random() * size * 10000)
+    const index = Math.floor(Math.random() * size * 10000);
     hitKeys.push(`hit_key_${index}`);
     missKeys.push(`miss_key_${index}`);
   }
@@ -19,9 +19,9 @@ function runBenchmarks() {
   const hitSearchList: string[] = [];
   const missSearchList: string[] = [];
   for (let i = 0; i < size; i++) {
-    const index = Math.floor(Math.random() * size)
-    hitSearchList.push(hitKeys[index])
-    missSearchList.push(missKeys[index])
+    const index = Math.floor(Math.random() * size);
+    hitSearchList.push(hitKeys[index]);
+    missSearchList.push(missKeys[index]);
   }
 
   const myChHt = new ChainingHashTable<string, number>();
@@ -40,11 +40,11 @@ function runBenchmarks() {
   let end = performance.now();
   const myChHtInsertTime = (end - start).toFixed(2);
   console.log(`${myChHtInsertTime}`);
-  
-  const myHt = new AoSHashTable<string, number> ();
-  
-  if(global.gc){
-    global.gc()
+
+  const myHt = new AoSHashTable<string, number>();
+
+  if (global.gc) {
+    global.gc();
   }
 
   start = performance.now();
@@ -56,10 +56,10 @@ function runBenchmarks() {
   // console.log(`MyHashTable(Threshold: ${threshold}) Insert: ${myHtInsertTime} ms`);
   console.log(`${myHtInsertTime}`);
 
-  const myOAHt = new SoAHashTable<string, number> ();
+  const myOAHt = new SoAHashTable<string, number>();
 
-  if(global.gc){
-    global.gc()
+  if (global.gc) {
+    global.gc();
   }
 
   start = performance.now();
@@ -70,11 +70,10 @@ function runBenchmarks() {
   const myOAHtInsertTime = (end - start).toFixed(2);
   console.log(`${myOAHtInsertTime}`);
 
-
   // 2. GET (Search) Performance (Random Access)
   // 랜덤하게 10% 정도의 키를 조회
-  if(global.gc){
-    global.gc()
+  if (global.gc) {
+    global.gc();
   }
   start = performance.now();
   for (let i = 0; i < size; i++) {
@@ -84,8 +83,8 @@ function runBenchmarks() {
   const myChHtHitGetTime = (end - start).toFixed(2);
   console.log(`${myChHtHitGetTime}`);
 
-  if(global.gc){
-    global.gc()
+  if (global.gc) {
+    global.gc();
   }
   start = performance.now();
   for (let i = 0; i < size; i++) {
@@ -95,8 +94,8 @@ function runBenchmarks() {
   const myHtHitGetTime = (end - start).toFixed(2);
   console.log(`${myHtHitGetTime}`);
 
-  if(global.gc){
-    global.gc()
+  if (global.gc) {
+    global.gc();
   }
   start = performance.now();
   for (let i = 0; i < size; i++) {
@@ -106,8 +105,8 @@ function runBenchmarks() {
   const myOAHtHitGetTime = (end - start).toFixed(2);
   console.log(`${myOAHtHitGetTime}`);
 
-  if(global.gc){
-    global.gc()
+  if (global.gc) {
+    global.gc();
   }
   start = performance.now();
   for (let i = 0; i < size; i++) {
@@ -117,8 +116,8 @@ function runBenchmarks() {
   const myChHtMissGetTime = (end - start).toFixed(2);
   console.log(`${myChHtMissGetTime}`);
 
-  if(global.gc){
-    global.gc()
+  if (global.gc) {
+    global.gc();
   }
   start = performance.now();
   for (let i = 0; i < size; i++) {
@@ -127,8 +126,8 @@ function runBenchmarks() {
   end = performance.now();
   const myHtMissGetTime = (end - start).toFixed(2);
 
-  if(global.gc){
-    global.gc()
+  if (global.gc) {
+    global.gc();
   }
   start = performance.now();
   for (let i = 0; i < size; i++) {

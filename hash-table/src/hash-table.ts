@@ -1,10 +1,10 @@
-interface HashNode<K,V> {
+interface HashNode<K, V> {
   key: K;
   value: V;
   hash: number;
 }
 
-interface ChainingHashNode<K, V> extends HashNode<K, V>{
+interface ChainingHashNode<K, V> extends HashNode<K, V> {
   next: ChainingHashNode<K, V> | null;
 }
 
@@ -12,7 +12,7 @@ const DEFAULT_CAPACITY = 4;
 const CH_RESIZE_THRESHOLD = 0.75;
 const OA_RESIZE_THRESHOLD = 0.5;
 
-export class AoSHashTable<K,V> {
+export class AoSHashTable<K, V> {
   private _buckets: Array<HashNode<K, V> | null>;
   private _count: number;
   private _capacity: number;
@@ -32,9 +32,12 @@ export class AoSHashTable<K,V> {
     let p_pow = 1;
     const keyString = String(key);
 
-    for(let i = 0; i < keyString.length; i++) {
-        hashValue = (hashValue + (keyString.charCodeAt(i) - 'a'.charCodeAt(0) + 1) * p_pow) % m;
-        p_pow = (p_pow * p) % m;
+    for (let i = 0; i < keyString.length; i++) {
+      hashValue =
+        (hashValue +
+          (keyString.charCodeAt(i) - "a".charCodeAt(0) + 1) * p_pow) %
+        m;
+      p_pow = (p_pow * p) % m;
     }
 
     return Math.abs(hashValue);
@@ -48,7 +51,7 @@ export class AoSHashTable<K,V> {
     if (this._count / this._capacity >= this._resizeThreshold) {
       this._resize();
     }
-    
+
     const hash = this._hash(key);
     let index = hash & (this._capacity - 1);
     const newNode: HashNode<K, V> = { key, value, hash };
@@ -70,7 +73,7 @@ export class AoSHashTable<K,V> {
   get(key: K): V | undefined {
     let index = this._index(key);
     let bucket = this._buckets[index];
-    
+
     while (bucket != null) {
       if (bucket.key == key) {
         return bucket.value;
@@ -86,7 +89,7 @@ export class AoSHashTable<K,V> {
   delete(key: K) {
     let index = this._index(key);
     let bucket = this._buckets[index];
-    
+
     while (bucket != null) {
       if (bucket.key == key) {
         this._buckets[index] = null;
@@ -102,16 +105,18 @@ export class AoSHashTable<K,V> {
     return false;
   }
 
-  private _resize () {
-    this._capacity *=2;
-    const newBuckets = new Array<HashNode<K, V> | null>(this._capacity).fill(null);
-    for(const node of this._buckets) {
+  private _resize() {
+    this._capacity *= 2;
+    const newBuckets = new Array<HashNode<K, V> | null>(this._capacity).fill(
+      null,
+    );
+    for (const node of this._buckets) {
       if (node == null) continue;
-      
+
       let index = node.hash & (this._capacity - 1);
       let bucket = newBuckets[index];
 
-      while(bucket != null) {
+      while (bucket != null) {
         index = (index + 1) & (this._capacity - 1);
         bucket = newBuckets[index];
       }
@@ -121,8 +126,7 @@ export class AoSHashTable<K,V> {
   }
 }
 
-
-export class SoAHashTable<K,V> {
+export class SoAHashTable<K, V> {
   private _buckets: Array<HashNode<K, V> | null>;
   private _keyBuckets: Array<K | null>;
   private _valueBuckets: Array<V | null>;
@@ -148,9 +152,12 @@ export class SoAHashTable<K,V> {
     let p_pow = 1;
     const keyString = String(key);
 
-    for(let i = 0; i < keyString.length; i++) {
-        hashValue = (hashValue + (keyString.charCodeAt(i) - 'a'.charCodeAt(0) + 1) * p_pow) % m;
-        p_pow = (p_pow * p) % m;
+    for (let i = 0; i < keyString.length; i++) {
+      hashValue =
+        (hashValue +
+          (keyString.charCodeAt(i) - "a".charCodeAt(0) + 1) * p_pow) %
+        m;
+      p_pow = (p_pow * p) % m;
     }
 
     return Math.abs(hashValue);
@@ -164,7 +171,7 @@ export class SoAHashTable<K,V> {
     if (this._count / this._capacity >= this._resizeThreshold) {
       this._resize();
     }
-    
+
     const hash = this._hash(key);
     let index = hash & (this._capacity - 1);
     let currentKey = this._keyBuckets[index];
@@ -188,7 +195,7 @@ export class SoAHashTable<K,V> {
   get(key: K): V | null {
     let index = this._index(key);
     let currentKey = this._keyBuckets[index];
-    
+
     while (currentKey != null) {
       if (currentKey == key) {
         return this._valueBuckets[index];
@@ -204,7 +211,7 @@ export class SoAHashTable<K,V> {
   delete(key: K) {
     let index = this._index(key);
     let bucket = this._buckets[index];
-    
+
     while (bucket != null) {
       if (bucket.key == key) {
         this._buckets[index] = null;
@@ -220,19 +227,19 @@ export class SoAHashTable<K,V> {
     return false;
   }
 
-  private _resize () {
+  private _resize() {
     const newCapacity = this._capacity * 2;
     const newKeyBuckets = new Array<K | null>(newCapacity).fill(null);
     const newValueBuckets = new Array<V | null>(newCapacity).fill(null);
     const newHashBuckets = new Array<number | null>(newCapacity).fill(null);
-    for(let i = 0; i < this._capacity; i++) {
+    for (let i = 0; i < this._capacity; i++) {
       let key = this._keyBuckets[i];
       if (key == null) continue;
       let value = this._valueBuckets[i] as V;
       let hash = this._hashBuckets[i] as number;
 
       let index = hash & (newCapacity - 1);
-      while(key != null) {
+      while (key != null) {
         index = (index + 1) & (newCapacity - 1);
         key = newKeyBuckets[index];
       }
@@ -255,7 +262,9 @@ export class ChainingHashTable<K, V> {
 
   constructor() {
     this._capacity = DEFAULT_CAPACITY;
-    this._buckets = new Array<ChainingHashNode<K, V> | null>(this._capacity).fill(null);
+    this._buckets = new Array<ChainingHashNode<K, V> | null>(
+      this._capacity,
+    ).fill(null);
     this._count = 0;
     this._resizeThreshold = CH_RESIZE_THRESHOLD;
   }
@@ -267,9 +276,12 @@ export class ChainingHashTable<K, V> {
     let p_pow = 1;
     const keyString = String(key);
 
-    for(let i = 0; i < keyString.length; i++) {
-        hashValue = (hashValue + (keyString.charCodeAt(i) - 'a'.charCodeAt(0) + 1) * p_pow) % m;
-        p_pow = (p_pow * p) % m;
+    for (let i = 0; i < keyString.length; i++) {
+      hashValue =
+        (hashValue +
+          (keyString.charCodeAt(i) - "a".charCodeAt(0) + 1) * p_pow) %
+        m;
+      p_pow = (p_pow * p) % m;
     }
 
     return Math.abs(hashValue);
@@ -346,20 +358,22 @@ export class ChainingHashTable<K, V> {
   }
 
   private _resize() {
-    this._capacity *=2;
-    const newBuckets = new Array<ChainingHashNode<K, V> | null>(this._capacity).fill(null);
-    for(const bucket of this._buckets) {
-        let currentNode = bucket;
+    this._capacity *= 2;
+    const newBuckets = new Array<ChainingHashNode<K, V> | null>(
+      this._capacity,
+    ).fill(null);
+    for (const bucket of this._buckets) {
+      let currentNode = bucket;
 
-        while (currentNode) {
-            const nextNode = currentNode.next;
-            const index = currentNode.hash % this._capacity;
+      while (currentNode) {
+        const nextNode = currentNode.next;
+        const index = currentNode.hash % this._capacity;
 
-            currentNode.next = newBuckets[index];
-            newBuckets[index] = currentNode;
+        currentNode.next = newBuckets[index];
+        newBuckets[index] = currentNode;
 
-            currentNode = nextNode;
-        }
+        currentNode = nextNode;
+      }
     }
     this._buckets = newBuckets;
   }
@@ -383,7 +397,7 @@ export class ChainingHashTable<K, V> {
         count++;
         node = node.next;
       }
-      
+
       totalNodes += count;
 
       if (count === 1) {
@@ -398,19 +412,29 @@ export class ChainingHashTable<K, V> {
     }
 
     const totalBuckets = this._capacity;
-      
-    console.log(`=== Hash Table Stats (Size: ${totalNodes}, Capacity: ${totalBuckets}) ===`);
-    console.log(`Load Factor: ${(totalNodes / totalBuckets).toFixed(4)} (Threshold: ${this._resizeThreshold})`);
-    console.log(`Empty Buckets: ${emptyBuckets} (${((emptyBuckets / totalBuckets) * 100).toFixed(2)}%)`);
-    console.log(`Single Node Buckets: ${singleNodeBuckets} (${((singleNodeBuckets / totalBuckets) * 100).toFixed(2)}%)`);
-    console.log(`Collision Buckets: ${collisionBuckets} (${((collisionBuckets / totalBuckets) * 100).toFixed(2)}%)`);
+
+    console.log(
+      `=== Hash Table Stats (Size: ${totalNodes}, Capacity: ${totalBuckets}) ===`,
+    );
+    console.log(
+      `Load Factor: ${(totalNodes / totalBuckets).toFixed(4)} (Threshold: ${this._resizeThreshold})`,
+    );
+    console.log(
+      `Empty Buckets: ${emptyBuckets} (${((emptyBuckets / totalBuckets) * 100).toFixed(2)}%)`,
+    );
+    console.log(
+      `Single Node Buckets: ${singleNodeBuckets} (${((singleNodeBuckets / totalBuckets) * 100).toFixed(2)}%)`,
+    );
+    console.log(
+      `Collision Buckets: ${collisionBuckets} (${((collisionBuckets / totalBuckets) * 100).toFixed(2)}%)`,
+    );
     console.log(`Max Chain Length: ${maxChainLength}`);
     console.log(`=========================================================`);
 
     return {
       capacity: totalBuckets,
       count: totalNodes,
-      collisionRate: (collisionBuckets / totalBuckets) * 100
+      collisionRate: (collisionBuckets / totalBuckets) * 100,
     };
   }
 
@@ -423,7 +447,7 @@ export class ChainingHashTable<K, V> {
   }
 
   get capacity(): number {
-    return this._capacity; 
+    return this._capacity;
   }
 
   get resizeThreshold() {
